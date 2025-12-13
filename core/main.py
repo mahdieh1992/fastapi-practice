@@ -4,13 +4,50 @@ app = FastAPI()
 
 expenses = []
 
-@app.post("/expenses/",status_code=status.HTTP_201_CREATED)
-def create_cost(description : str = Body(), amount: float = Body()):
-    global expenses
+@app.post("/expenses/",status_code= status.HTTP_201_CREATED)
+def create_expense(description: str = Body(), amount: float = Body()):
     if expenses:
-        id = expenses[-1] + 1
+        id = len(expenses) + 1
     else:
         id = 1
-    new_expense = {"id" : id , "description" : description, "amount" : amount}
+    new_expense = {"id": id, "description": description, "amount": amount}
     expenses.append(new_expense)
     return new_expense
+
+
+@app.get("/expenses/",status_code=status.HTTP_200_OK)
+def get_expenses():
+    if expenses:
+        return expenses
+    message = "not found Content"
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail= message)
+
+
+@app.get("/expenses/{expense_id}",status_code=status.HTTP_200_OK)
+def get_expense(expense_id: int):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            return expense
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail= f"not found expense with  id {expense_id}")
+
+
+@app.put("/expenses/{expense_id}",status_code=status.HTTP_200_OK)
+def update_expense(expense_id: int, description: str = Body(), amount: float= Body()):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            expense["description"] = description
+            expense["amount"] = amount
+            return expense
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"not fount expense with id {expense_id}")
+
+@app.delete("/expenses/{expense_id}",status_code=status.HTTP_204_NO_CONTENT)
+def delete_expense(expense_id: int):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            expenses.remove(expense)
+            return
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"not fount expense with id {expense_id}")
+
+    
+
+
